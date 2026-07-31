@@ -31,8 +31,7 @@
 			>
 				<!-- Two files rather than one plus dark:invert. Inverting the mark
 				     turns its gold core blue (#EFA71B becomes #1058E4), which is the
-				     one colour the brand does not own. The dark variant already
-				     exists, so the swap costs nothing. -->
+				     one colour the brand does not own. -->
 				<img
 					src="{WEBUI_BASE_URL}/static/brand/mark-simple.svg"
 					class="size-11 dark:hidden p-0.5"

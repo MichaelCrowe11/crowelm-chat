@@ -162,39 +162,35 @@ samp,
 	padding: 0.1em 0.35em;
 }
 
-/* ── Light-scheme literals ────────────────────────────────────────────────
- * The tailwind gray ladder already lands the Crowe neutrals, but OWUI paints a
- * good deal of the light scheme with literal white, which tailwind will not
- * remap. These four rules are what stop the app reading as stock white paper. */
-html:not(.dark) body {
+/* ── Surfaces ─────────────────────────────────────────────────────────────
+ * Deliberately almost empty. An earlier version of this file carried a stack
+ * of !important overrides for .bg-white, .bg-gray-50 and .text-black, on the
+ * theory that tailwind could not reach the literals. That was true of tailwind
+ * 3. Since 0.11 the palette is CSS-first and `--color-white` / `--color-black`
+ * are theme tokens, so those surfaces are set correctly at build time in
+ * src/tailwind.css and overriding them here would just fight the build.
+ *
+ * It also fixes a class of miss the override approach could never catch: 0.11's
+ * auth page uses `dark:bg-black`, which is the class token `dark:bg-black` and
+ * is therefore not matched by a `.bg-black` selector at all. */
+body {
 	background-color: var(--clm-cream);
 }
-html:not(.dark) .bg-white {
-	background-color: var(--clm-raised) !important;
-}
-html:not(.dark) .bg-gray-50 {
-	background-color: var(--clm-panel) !important;
-}
-html:not(.dark) .text-black {
-	color: var(--clm-ink) !important;
-}
 
-/* Primary actions. OWUI ships these as a black fill in light and a white fill in
- * dark, which is the one place the app asserts a colour of its own; both become
- * gold. Text on a gold fill is the near-black --clm-on-gold in either theme,
- * because gold is a light surface no matter what is behind it. */
-.bg-black,
-html:not(.dark) button[type='submit'].bg-gray-900 {
+/* Primary action. Targeted by role rather than by utility class, because the
+ * utility churns: 0.9 used a solid `bg-gray-900` fill here and 0.11 uses a
+ * translucent `bg-gray-700/5`. A previous revision of this file chased the 0.9
+ * class names and silently matched nothing after the redesign, which is how a
+ * theme can be served correctly and still look entirely unbranded. A submit
+ * button inside the auth form is the one control on that screen that should
+ * carry the accent, and it stays that regardless of how it is painted. */
+form button[type='submit'] {
 	background-color: var(--clm-gold) !important;
 	color: var(--clm-on-gold) !important;
+	font-weight: 600;
 }
-.bg-black:hover {
+form button[type='submit']:hover {
 	background-color: var(--clm-gold-soft) !important;
-}
-html.dark button.bg-white,
-html.dark button[type='submit'].bg-white {
-	background-color: var(--clm-gold) !important;
-	color: var(--clm-on-gold) !important;
 }
 
 /* Splash. app.html hardcodes #fff / #000 in a trailing inline <style>, which
