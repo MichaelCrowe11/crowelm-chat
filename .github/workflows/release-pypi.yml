@@ -6,9 +6,13 @@ on:
       - main # or whatever branch you want to use
       - pypi-release
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     environment:
       name: pypi
       url: https://pypi.org/p/open-webui
