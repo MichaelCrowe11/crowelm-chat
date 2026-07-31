@@ -557,6 +557,7 @@ def openai_chat_chunk_message_template(
     reasoning_content: str | None = None,
     tool_calls: list[dict | None] = None,
     usage: dict | None = None,
+    crowe: dict | None = None,
 ) -> dict:
     template = openai_chat_message_template(model)
     template['object'] = 'chat.completion.chunk'
@@ -573,7 +574,12 @@ def openai_chat_chunk_message_template(
     if tool_calls:
         template['choices'][0]['delta']['tool_calls'] = tool_calls
 
-    if not content and not reasoning_content and not tool_calls:
+    # Crowe Streaming Protocol (CSP): additive signal nested under delta.crowe.
+    # Carried through verbatim so stage/telemetry/reasoning frames reach the client.
+    if crowe:
+        template['choices'][0]['delta']['crowe'] = crowe
+
+    if not content and not reasoning_content and not tool_calls and not crowe:
         template['choices'][0]['finish_reason'] = 'stop'
 
     if usage:

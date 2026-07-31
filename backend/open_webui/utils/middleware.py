@@ -2309,6 +2309,9 @@ async def connect_mcp_server(
 
 
 async def process_chat_payload(request, form_data, user, metadata, model):
+    # CroweLM free-tier daily message cap (Pro/Max + admin unlimited)
+    from open_webui.utils.crowelm_limits import enforce_free_tier_cap
+    await enforce_free_tier_cap(request, user)
     # Ensure chat_id is always a string — external API clients may omit it.
     if not isinstance(metadata.get('chat_id'), str):
         metadata['chat_id'] = ''
@@ -4223,6 +4226,18 @@ async def streaming_chat_response_handler(response, ctx):
                                         )
 
                                     value = delta.get('content')
+
+                                    # Crowe Streaming Protocol (CSP): forward the additive
+                                    # stage/telemetry/reasoning frames to the client over the
+                                    # live socket. Purely additive — never touches content.
+                                    crowe_delta = delta.get('crowe')
+                                    if crowe_delta:
+                                        await event_emitter(
+                                            {
+                                                'type': 'chat:completion',
+                                                'data': {'crowe': crowe_delta},
+                                            }
+                                        )
 
                                     reasoning_content = (
                                         delta.get('reasoning_content')
