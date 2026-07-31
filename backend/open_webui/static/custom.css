@@ -208,6 +208,49 @@ html.dark #splash-screen {
 	background-color: var(--clm-cream) !important;
 }
 
+/* ── The logotype ─────────────────────────────────────────────────────────
+ * The sidebar brand is typed text set in the UI font, which means the app
+ * spells the name rather than signs it. The desktop draws it instead: Fraunces
+ * with the mycelial rotor set into both `o` counters and a gold rotor for the
+ * tittle on the `i`. That file is the brand, so the sidebar wears it here too.
+ *
+ * The text stays in the DOM and is pushed out of view rather than removed, so
+ * the accessible name of the link is still the product name. Two files rather
+ * than a mask: the gold tittle has to survive the theme switch, and a mask
+ * would flatten it to one colour.
+ *
+ * Tradeoff worth stating: WEBUI_NAME is admin-configurable for white-label
+ * deployments, and this rule will show the Crowe logotype whatever it is set
+ * to. That is correct for this fork and wrong for a resold instance, so the
+ * white-label applicator should drop this block rather than override it. */
+#sidebar-webui-name {
+	width: 92px;
+	height: 21px;
+	text-indent: -200vw;
+	overflow: hidden;
+	white-space: nowrap;
+	background: url('/static/brand/wordmark.svg') left center / contain no-repeat;
+}
+html.dark #sidebar-webui-name {
+	background-image: url('/static/brand/wordmark-dark.svg');
+}
+
+/* ── The assistant avatar ─────────────────────────────────────────────────
+ * The default profile image is favicon.png, which is the mark with ink arms.
+ * On a graphite page those arms disappear and the avatar reduces to a floating
+ * gold dot, which is the brand at its least recognisable. The dark variant
+ * already ships, so dark mode swaps to it.
+ *
+ * Deliberately narrow: this matches the default avatar by its exact path and
+ * nothing else, so a user photo, a model icon or a gravatar is untouched. If
+ * the component ever stops passing that path the rule simply stops matching,
+ * which is a no-op rather than a regression. Both the /static path and the
+ * bare placeholder in safeImageUrl are covered. */
+html.dark img[src$='/static/favicon.png'],
+html.dark img[src$='/favicon.png'] {
+	content: url('/static/favicon-dark.png');
+}
+
 /* ── Floating surfaces ─────────────────────────────────────────────────────
  * Menus, dialogs and listboxes are the things that genuinely sit above the
  * page, so they get the top surface step, the lit hairline and a real shadow.
