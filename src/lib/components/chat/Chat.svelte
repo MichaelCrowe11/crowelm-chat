@@ -4039,7 +4039,14 @@
 									<div
 										class="absolute bottom-1 text-xs text-gray-500 text-center line-clamp-1 right-0 left-0"
 									>
-										<!-- {$i18n.t('LLMs can make mistakes. Verify important information.')} -->
+										<a
+											href="https://releases.hypheus.com/crowe-logic"
+											target="_blank"
+											rel="noopener noreferrer"
+											class="hover:text-gray-700 dark:hover:text-gray-300 underline"
+										>
+											Get the desktop apps
+										</a>
 									</div>
 								</div>
 							{/if}
