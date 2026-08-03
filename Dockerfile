@@ -28,7 +28,13 @@ FROM --platform=$BUILDPLATFORM node:22-alpine3.20 AS build
 ARG BUILD_HASH
 
 # Set Node.js options (heap limit Allocation failed - JavaScript heap out of memory)
-# ENV NODE_OPTIONS="--max-old-space-size=4096"
+#
+# vite runs out of heap while rendering chunks on a 16 GB builder. Note that
+# uncommenting upstream's 4096 as written would not have helped: node sizes its
+# default heap from host RAM, which is already 4144 MB in this container, so the
+# suggested value is a small decrease. 8192 is the fix, and it fits comfortably
+# in the ~12 GB the build host has free.
+ENV NODE_OPTIONS="--max-old-space-size=8192"
 
 WORKDIR /app
 
