@@ -251,11 +251,22 @@ html.dark #sidebar-webui-name {
  * gold dot, which is the brand at its least recognisable. The dark variant
  * already ships, so dark mode swaps to it.
  *
- * Deliberately narrow: this matches the default avatar by its exact path and
- * nothing else, so a user photo, a model icon or a gravatar is untouched. If
- * the component ever stops passing that path the rule simply stops matching,
- * which is a no-op rather than a regression. Both the /static path and the
- * bare placeholder in safeImageUrl are covered. */
+ * The two `/static/favicon.png` selectors below were written to be narrow, and
+ * were so narrow they matched nothing that mattered. An assistant avatar is
+ * NOT served from that path: both the message avatar and the new-chat
+ * placeholder point at `/api/v1/models/model/profile/image?id=...&lang=...`,
+ * which ends in a query string, so a `[src$=...]` match can never fire. The
+ * result was the exact failure the paragraph above describes as already
+ * handled: on a graphite page the arms vanished and the avatar reduced to a
+ * floating gold dot. Once the mark started turning, that dot was all that
+ * turned.
+ *
+ * Matching the endpoint fixes both surfaces. Tradeoff worth stating: a model
+ * carrying its OWN profile image goes through the same endpoint, so this swaps
+ * that too in dark mode. Every model here uses the default mark, and a wrong
+ * avatar is a smaller harm than an invisible one, but a resold instance with
+ * per-model art should drop this selector. */
+html.dark img[src*='/models/model/profile/image'],
 html.dark img[src$='/static/favicon.png'],
 html.dark img[src$='/favicon.png'] {
 	content: url('/static/favicon-dark.png');
