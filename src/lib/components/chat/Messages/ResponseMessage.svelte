@@ -677,6 +677,17 @@
 							{model?.name ?? message.model}
 						</span>
 					</Tooltip>
+
+					<!-- The avatar that carries the whirl is `hidden @lg:flex`, so on a
+					     phone the mark stopped turning the moment the first token landed
+					     and the rest of the answer had no sign of life at all. Below that
+					     breakpoint the name row takes the whirl instead: it is already on
+					     screen for the whole message, so nothing shifts when this appears
+					     or goes. -->
+					{#if message?.done === false}
+						<span class="clm-whirl inline-block size-3.5 shrink-0 @lg:hidden" aria-hidden="true"
+						></span>
+					{/if}
 				</Name>
 			{/if}
 
