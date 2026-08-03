@@ -660,9 +660,12 @@
 		style="scroll-margin-top: 3rem;"
 	>
 		<div class={`shrink-0 ltr:mr-2 rtl:ml-2 hidden @lg:flex mt-0.5 `}>
+			<!-- clm-thinking keeps the mark turning for as long as the message is
+			     still streaming, so the whirl carries straight on from the one the
+			     Skeleton showed before the first token. -->
 			<ProfileImage
 				src={`${WEBUI_API_BASE_URL}/models/model/profile/image?id=${model?.id}&lang=${$i18n.language}`}
-				className={'size-7 assistant-message-profile-image'}
+				className={`size-7 assistant-message-profile-image${message?.done === false ? ' clm-thinking' : ''}`}
 			/>
 		</div>
 
