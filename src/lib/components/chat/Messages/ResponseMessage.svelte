@@ -660,12 +660,17 @@
 		style="scroll-margin-top: 3rem;"
 	>
 		<div class={`shrink-0 ltr:mr-2 rtl:ml-2 hidden @lg:flex mt-0.5 `}>
-			<!-- clm-thinking keeps the mark turning for as long as the message is
-			     still streaming, so the whirl carries straight on from the one the
-			     Skeleton showed before the first token. -->
+			<!-- No `done`-based spin here. On this deployment `message.done` never
+			     becomes true: the stream does not terminate cleanly, so OWUI's own
+			     `{#if message.done}` gates never fire either, which is why the
+			     copy/regenerate row never appears and the composer stays in "stop"
+			     mode. Spinning on `done === false` therefore span forever after the
+			     answer had finished. The waiting whirl in Skeleton is gated on
+			     `!hasResponseContent`, which does flip, so it stays correct.
+			     Restore a streaming spin once `done` is trustworthy. -->
 			<ProfileImage
 				src={`${WEBUI_API_BASE_URL}/models/model/profile/image?id=${model?.id}&lang=${$i18n.language}`}
-				className={`size-7 assistant-message-profile-image${message?.done === false ? ' clm-thinking' : ''}`}
+				className={'size-7 assistant-message-profile-image'}
 			/>
 		</div>
 
@@ -677,17 +682,6 @@
 							{model?.name ?? message.model}
 						</span>
 					</Tooltip>
-
-					<!-- The avatar that carries the whirl is `hidden @lg:flex`, so on a
-					     phone the mark stopped turning the moment the first token landed
-					     and the rest of the answer had no sign of life at all. Below that
-					     breakpoint the name row takes the whirl instead: it is already on
-					     screen for the whole message, so nothing shifts when this appears
-					     or goes. -->
-					{#if message?.done === false}
-						<span class="clm-whirl inline-block size-3.5 shrink-0 @lg:hidden" aria-hidden="true"
-						></span>
-					{/if}
 				</Name>
 			{/if}
 

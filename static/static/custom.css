@@ -277,10 +277,14 @@ html.dark img[src$='/favicon.png'] {
  * thing on screen while the model works, so it turns rather than sitting
  * still, and the app has one idea of "thinking" instead of a borrowed dot.
  *
- * Two moments, one motion. Before the first token there is no message yet, so
- * the rotor stands in for the answer. Once text starts streaming the rotor
- * moves to the avatar beside it and keeps turning until the message is done,
- * which is what makes a long answer feel alive rather than stalled.
+ * Only the waiting moment, for now. A streaming spin was built and pulled: it
+ * has to end on `message.done`, and on this deployment `done` never becomes
+ * true, so the mark span forever after the answer had finished. The same stuck
+ * flag is why the copy/regenerate row never appears. Once that is fixed, the
+ * spin can extend through streaming by putting `clm-thinking` back on the
+ * avatar (and, under @lg, on the model-name row, since the avatar is hidden
+ * there). This whirl is safe because Skeleton is gated on `!hasResponseContent`,
+ * which does flip.
  *
  * Speed is deliberate. A revolution takes 2.8s, which is slow enough to read
  * as growth and not as a progress spinner promising imminent completion, and
@@ -301,8 +305,8 @@ html.dark .clm-whirl {
 	background-image: url('/static/brand/mark-simple-dark.svg');
 }
 
-/* The avatar carries the same motion while its message is still streaming.
- * Scoped to the assistant image so a user photo is never spun. */
+/* Kept for when `message.done` can be trusted again: this is the streaming
+ * half of the motion. Nothing sets clm-thinking today. */
 .assistant-message-profile-image.clm-thinking {
 	animation: clm-whirl 2.8s linear infinite;
 }
