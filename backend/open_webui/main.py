@@ -158,6 +158,7 @@ from open_webui.routers import (
     notes,
     ollama,
     openai,
+    pages,
     pipelines,
     prompts,
     retrieval,
@@ -827,6 +828,16 @@ app.include_router(calendar.router, prefix='/api/v1/calendars', tags=['calendars
 # SCIM 2.0 API for identity management
 if ENABLE_SCIM:
     app.include_router(scim.router, prefix='/api/v1/scim/v2', tags=['scim'])
+
+# Public marketing pages (/download, /pricing), served as real HTML.
+#
+# ORDER MATTERS. These must be registered before the SPAStaticFiles mount at the
+# bottom of this file. That mount answers '/' and turns any 404 that is not a .js
+# into index.html, which is why every unknown path currently returns the chat app
+# with a 200. A route registered after it would be unreachable; registered here,
+# these win and the SPA still catches everything else. See routers/pages.py for
+# why these cannot be SvelteKit routes.
+app.include_router(pages.router, tags=['pages'])
 
 
 ##################################
