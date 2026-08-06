@@ -102,9 +102,7 @@
 					'position: absolute; width: min(22rem, 72vw); height: auto; top: 44%; left: 50%; transform: translateX(-50%); display:block;';
 				logo.loading = 'eager';
 				logo.fetchPriority = 'high';
-				logo.src = isDarkMode
-					? '/static/brand/wordmark-dark.svg'
-					: '/static/brand/wordmark.svg';
+				logo.src = isDarkMode ? '/static/brand/wordmark-dark.svg' : '/static/brand/wordmark.svg';
 
 				document.addEventListener('DOMContentLoaded', function () {
 					const splash = document.getElementById('splash-screen');
