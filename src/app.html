@@ -26,10 +26,40 @@
 		<link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
 		<meta
 			name="viewport"
-			content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+			content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
 		/>
 		<meta name="theme-color" content="#0a0a0b" />
-		<meta name="robots" content="noindex,nofollow" />
+		<meta name="robots" content="index,follow" />
+
+		<!--
+			Identity has to live in the served document. The app learns its real name from
+			/api/config after boot, which is invisible to link unfurlers and crawlers: they
+			read the HTML and leave. Anything below that is duplicated at runtime is
+			deliberate, not redundant.
+		-->
+		<meta
+			name="description"
+			content="Crowe Logic's chat surface. Frontier language models paired with Crowe Logic's own research datasets."
+		/>
+		<meta property="og:site_name" content="Crowe Logic" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://crowelm.com/" />
+		<meta property="og:title" content="CroweLM Chat" />
+		<meta
+			property="og:description"
+			content="Crowe Logic's chat surface. Frontier language models paired with Crowe Logic's own research datasets."
+		/>
+		<meta property="og:image" content="https://crowelm.com/static/brand/og-card.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Crowe Logic" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="CroweLM Chat" />
+		<meta
+			name="twitter:description"
+			content="Crowe Logic's chat surface. Frontier language models paired with Crowe Logic's own research datasets."
+		/>
+		<meta name="twitter:image" content="https://crowelm.com/static/brand/og-card.png" />
 
 		<script src="/static/loader.js" defer crossorigin="use-credentials"></script>
 		<link rel="stylesheet" href="/static/custom.css" crossorigin="use-credentials" />
@@ -106,9 +136,7 @@
 					'position: absolute; width: min(22rem, 72vw); height: auto; top: 44%; left: 50%; transform: translateX(-50%); display:block;';
 				logo.loading = 'eager';
 				logo.fetchPriority = 'high';
-				logo.src = isDarkMode
-					? '/static/brand/wordmark-dark.svg'
-					: '/static/brand/wordmark.svg';
+				logo.src = isDarkMode ? '/static/brand/wordmark-dark.svg' : '/static/brand/wordmark.svg';
 
 				document.addEventListener('DOMContentLoaded', function () {
 					const splash = document.getElementById('splash-screen');

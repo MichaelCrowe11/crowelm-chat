@@ -4,7 +4,7 @@
 
 	import { toast } from 'svelte-sonner';
 
-	import { onMount, getContext, tick } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 
@@ -41,6 +41,8 @@
 	let confirmPassword = '';
 
 	let ldapUsername = '';
+
+	let submitting = false;
 
 	const setSessionUser = async (sessionUser, redirectPath: string | null = null) => {
 		if (sessionUser) {
@@ -104,12 +106,21 @@
 	};
 
 	const submitHandler = async () => {
-		if (mode === 'ldap') {
-			await ldapSignInHandler();
-		} else if (mode === 'signin') {
-			await signInHandler();
-		} else {
-			await signUpHandler();
+		if (submitting) {
+			return;
+		}
+
+		submitting = true;
+		try {
+			if (mode === 'ldap') {
+				await ldapSignInHandler();
+			} else if (mode === 'signin') {
+				await signInHandler();
+			} else {
+				await signUpHandler();
+			}
+		} finally {
+			submitting = false;
 		}
 	};
 
@@ -142,32 +153,9 @@
 
 	let onboarding = false;
 
-	async function setLogoImage() {
-		await tick();
-		const logo = document.getElementById('logo');
-
-		if (logo) {
-			const isDarkMode = document.documentElement.classList.contains('dark');
-
-			if (isDarkMode) {
-				const darkImage = new Image();
-				darkImage.src = `${WEBUI_BASE_URL}/static/favicon-dark.png`;
-
-				darkImage.onload = () => {
-					logo.src = `${WEBUI_BASE_URL}/static/favicon-dark.png`;
-					logo.style.filter = ''; // Ensure no inversion is applied if favicon-dark.png exists
-				};
-
-				darkImage.onerror = () => {
-					logo.style.filter = 'invert(1)'; // Invert image if favicon-dark.png is missing
-				};
-			}
-		}
-	}
-
 	onMount(async () => {
 		const redirectPath = $page.url.searchParams.get('redirect');
-		if ($user !== undefined) {
+		if ($user) {
 			goto(redirectPath || '/');
 		} else {
 			if (redirectPath) {
@@ -205,7 +193,6 @@
 		}
 
 		loaded = true;
-		setLogoImage();
 
 		if (($config?.features?.auth_trusted_header ?? false) || $config?.features?.auth === false) {
 			await signInHandler();
@@ -236,14 +223,14 @@
 
 	{#if loaded}
 		<div
-			class="fixed bg-transparent min-h-screen w-full flex justify-center font-primary z-50 text-black dark:text-white"
+			class="fixed bg-transparent min-h-screen w-full flex justify-center z-50 text-black dark:text-white"
 			id="auth-container"
 		>
 			<div class="w-full px-10 min-h-screen flex flex-col text-center">
 				{#if ($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false}
 					<div class=" my-auto pb-10 w-full sm:max-w-md">
 						<div
-							class="flex items-center justify-center gap-3 text-xl sm:text-2xl text-center font-medium dark:text-gray-200"
+							class="flex items-center justify-center gap-3 text-xl sm:text-2xl text-center font-normal dark:text-gray-200"
 						>
 							<div>
 								{$i18n.t('Signing in to {{WEBUI_NAME}}', { WEBUI_NAME: $WEBUI_NAME })}
@@ -256,18 +243,29 @@
 					</div>
 				{:else}
 					<div class="my-auto flex flex-col justify-center items-center">
-						<div class=" sm:max-w-md my-auto pb-10 w-full dark:text-gray-100">
-							{#if $config?.metadata?.auth_logo_position === 'center'}
-								<div class="flex justify-center mb-6">
-									<img
-										id="logo"
-										crossorigin="anonymous"
-										src="{WEBUI_BASE_URL}/static/favicon.png"
-										class="size-24 rounded-full"
-										alt="{$WEBUI_NAME} logo"
-									/>
-								</div>
-							{/if}
+						<div id="auth-login-card" class=" sm:max-w-md my-auto pb-10 w-full dark:text-gray-100">
+							<!-- The wordmark is unconditional. Upstream gates the logo on
+							     metadata.auth_logo_position === 'center', which is unset here, so the
+							     front door was rendering with no mark at all. This is a single-brand
+							     deployment; the mark is not optional on the page where someone decides.
+							     Square by mandate: the radius ladder is 2px and the old favicon was
+							     rounded-full. Light ground takes the ink wordmark, dark takes the
+							     cream one, matching the swap app.html already does for the splash. -->
+							<div class="flex justify-center mb-7">
+								<img
+									id="logo"
+									crossorigin="anonymous"
+									src="{WEBUI_BASE_URL}/static/brand/wordmark.svg"
+									class="h-9 w-auto dark:hidden"
+									alt="Crowe Logic"
+								/>
+								<img
+									crossorigin="anonymous"
+									src="{WEBUI_BASE_URL}/static/brand/wordmark-dark.svg"
+									class="h-9 w-auto hidden dark:block"
+									alt="Crowe Logic"
+								/>
+							</div>
 							<form
 								class=" flex flex-col justify-center"
 								on:submit={(e) => {
@@ -275,34 +273,120 @@
 									submitHandler();
 								}}
 							>
-								<div class="mb-1">
-									<div class=" text-2xl font-medium">
+								<!-- Positioning, not a form label. "Sign in to CroweLM Chat" told a
+								     visitor nothing about what this is, on the page where they decide
+								     whether to bother. The display line and the supporting line are
+								     deliberately literal rather than $i18n.t(): they are brand voice on a
+								     single-brand deployment, and routing them through the parser would
+								     add keys to all 62 locale files for copy nobody is translating.
+								     Functional labels below stay translated. -->
+								<div class="mb-1 text-left">
+									<div class="clm-display text-3xl leading-tight font-normal">
 										{#if $config?.onboarding ?? false}
-											{$i18n.t(`Get started with {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
-										{:else if mode === 'ldap'}
-											{$i18n.t(`Sign in to {{WEBUI_NAME}} with LDAP`, { WEBUI_NAME: $WEBUI_NAME })}
-										{:else if mode === 'signin'}
-											{$i18n.t(`Sign in to {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
+											Set up your workspace.
 										{:else}
-											{$i18n.t(`Sign up to {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
+											Cultivation operations, measured.
 										{/if}
 									</div>
 
-									{#if $config?.onboarding ?? false}
-										<div class="mt-1 text-xs font-medium text-gray-600 dark:text-gray-500">
-											ⓘ {$WEBUI_NAME}
-											{$i18n.t(
-												'does not make any external connections, and your data stays securely on your locally hosted server.'
-											)}
+									<p class="mt-2 text-sm leading-relaxed" style="color: var(--clm-muted);">
+										{#if $config?.onboarding ?? false}
+											You are the first account on this deployment, so this one is the
+											administrator.
+										{:else}
+											Pattern analysis across grows, substrate, and contamination.
+										{/if}
+									</p>
+
+									{#if !($config?.onboarding ?? false)}
+										<div
+											class="mt-5 text-[0.6875rem] uppercase"
+											style="color: var(--clm-gold-text); font-family: var(--clm-mono); letter-spacing: 0.22em;"
+										>
+											{#if mode === 'ldap'}
+												{$i18n.t('LDAP')}
+											{:else if mode === 'signin'}
+												{$i18n.t('Sign in')}
+											{:else}
+												{$i18n.t('Sign up')}
+											{/if}
 										</div>
 									{/if}
+
+									<!-- Upstream printed "does not make any external connections, and your
+									     data stays securely on your locally hosted server" here. That is not
+									     true of this deployment: the container is pointed at the Crowe gateway
+									     (OPENAI_API_BASE_URL host.docker.internal:8013) which routes onward to
+									     cloud providers. Leaving it in would have shown a false privacy
+									     guarantee to the first administrator. Removed rather than reworded,
+									     because the honest version of that sentence belongs in a privacy
+									     policy, not as reassurance copy on a form. -->
 								</div>
+
+								<!-- Sneak peek at what is behind the form. This is a RECORDED exchange, and
+								     it is labelled as one, because the live guest lane does not exist yet:
+								     Open WebUI has no guest mode, and the honest ways to add one (a device
+								     keyed endpoint against the gateway, with Turnstile) are server work with
+								     no test harness in this repo. Labelling a canned transcript "live" would
+								     be the same class of lie as the locally-hosted-server claim removed above.
+
+								     The seam: when the guest endpoint lands, replace the contents of
+								     .clm-preview-thread with the streamed exchange and change the label. The
+								     frame, the swirl, and the caption stay exactly as they are. -->
+								{#if !($config?.onboarding ?? false)}
+									<div
+										class="mt-7 text-left"
+										style="border: 1px solid var(--clm-line-strong); border-radius: 0.125rem; background: var(--clm-panel);"
+									>
+										<div
+											class="px-3 py-2 text-[0.625rem] uppercase"
+											style="color: var(--clm-muted); font-family: var(--clm-mono); letter-spacing: 0.22em; border-bottom: 1px solid var(--clm-line);"
+										>
+											{$i18n.t('Example')}
+										</div>
+
+										<div class="clm-preview-thread px-3 py-3 flex flex-col gap-3">
+											<div class="text-sm" style="color: var(--clm-ink);">
+												Oyster grain spawn is showing green at day eight.
+											</div>
+
+											<div class="flex gap-2.5">
+												<div
+													class="clm-whirl shrink-0"
+													style="width: 1.125rem; height: 1.125rem; margin-top: 0.15rem;"
+													aria-hidden="true"
+												></div>
+												<div class="text-sm leading-relaxed" style="color: var(--clm-muted);">
+													Green in grain at that stage is almost always Trichoderma. Two conditions
+													let it outrun oyster mycelium: excess moisture in the grain and warm
+													incubation. Check for free water at the bottom of the jar first, then your
+													incubation temperature.
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Literal for the same reason as the headline: brand voice, not a
+									     functional label. Translating it would add keys to 62 locale files. -->
+									<p
+										class="mt-3 text-xs leading-relaxed text-left"
+										style="color: var(--clm-muted);"
+									>
+										An account adds grow logs, photo analysis, and SOPs.
+										<a
+											href="https://mycology.crowelogic.com"
+											class="underline"
+											style="color: var(--clm-gold-text); text-decoration-thickness: 1px; text-underline-offset: 2px;"
+											rel="noreferrer">See the platform</a
+										>
+									</p>
+								{/if}
 
 								{#if $config?.features.enable_login_form || $config?.features.enable_ldap || form}
 									<div class="flex flex-col mt-4">
 										{#if mode === 'signup'}
 											<div class="mb-2">
-												<label for="name" class="text-sm font-medium text-left mb-1 block"
+												<label for="name" class="text-sm font-normal text-left mb-1 block"
 													>{$i18n.t('Name')}</label
 												>
 												<input
@@ -319,7 +403,7 @@
 
 										{#if mode === 'ldap'}
 											<div class="mb-2">
-												<label for="username" class="text-sm font-medium text-left mb-1 block"
+												<label for="username" class="text-sm font-normal text-left mb-1 block"
 													>{$i18n.t('Username')}</label
 												>
 												<input
@@ -335,7 +419,7 @@
 											</div>
 										{:else}
 											<div class="mb-2">
-												<label for="email" class="text-sm font-medium text-left mb-1 block"
+												<label for="email" class="text-sm font-normal text-left mb-1 block"
 													>{$i18n.t('Email')}</label
 												>
 												<input
@@ -352,7 +436,7 @@
 										{/if}
 
 										<div>
-											<label for="password" class="text-sm font-medium text-left mb-1 block"
+											<label for="password" class="text-sm font-normal text-left mb-1 block"
 												>{$i18n.t('Password')}</label
 											>
 											<SensitiveInput
@@ -373,7 +457,7 @@
 											<div class="mt-2">
 												<label
 													for="confirm-password"
-													class="text-sm font-medium text-left mb-1 block"
+													class="text-sm font-normal text-left mb-1 block"
 													>{$i18n.t('Confirm Password')}</label
 												>
 												<SensitiveInput
@@ -394,21 +478,37 @@
 									{#if $config?.features.enable_login_form || $config?.features.enable_ldap || form}
 										{#if mode === 'ldap'}
 											<button
-												class="bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+												class="bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5 disabled:opacity-50 flex justify-center"
 												type="submit"
+												disabled={submitting}
 											>
-												{$i18n.t('Authenticate')}
+												<div class="self-center">{$i18n.t('Authenticate')}</div>
+
+												{#if submitting}
+													<div class="ml-1.5 self-center">
+														<Spinner />
+													</div>
+												{/if}
 											</button>
 										{:else}
 											<button
-												class="bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+												class="bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5 disabled:opacity-50 flex justify-center"
 												type="submit"
+												disabled={submitting}
 											>
-												{mode === 'signin'
-													? $i18n.t('Sign in')
-													: ($config?.onboarding ?? false)
-														? $i18n.t('Create Admin Account')
-														: $i18n.t('Create Account')}
+												<div class="self-center">
+													{mode === 'signin'
+														? $i18n.t('Sign in')
+														: ($config?.onboarding ?? false)
+															? $i18n.t('Create Admin Account')
+															: $i18n.t('Create Account')}
+												</div>
+
+												{#if submitting}
+													<div class="ml-1.5 self-center">
+														<Spinner />
+													</div>
+												{/if}
 											</button>
 
 											{#if $config?.features.enable_signup && !($config?.onboarding ?? false)}
@@ -418,7 +518,7 @@
 														: $i18n.t('Already have an account?')}
 
 													<button
-														class=" font-medium underline"
+														class=" font-normal underline"
 														type="button"
 														on:click={() => {
 															if (mode === 'signin') {
@@ -442,7 +542,7 @@
 									<hr class="w-32 h-px my-4 border-0 dark:bg-gray-100/10 bg-gray-700/10" />
 									{#if $config?.features.enable_login_form || $config?.features.enable_ldap || form}
 										<span
-											class="px-3 text-sm font-medium text-gray-900 dark:text-white bg-transparent"
+											class="px-3 text-sm font-normal text-gray-900 dark:text-white bg-transparent"
 											>{$i18n.t('or')}</span
 										>
 									{/if}
@@ -452,7 +552,7 @@
 								<div class="flex flex-col space-y-2">
 									{#if $config?.oauth?.providers?.google}
 										<button
-											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5"
 											on:click={() => {
 												window.location.href = `${WEBUI_BASE_URL}/oauth/google/login`;
 											}}
@@ -482,7 +582,7 @@
 									{/if}
 									{#if $config?.oauth?.providers?.microsoft}
 										<button
-											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5"
 											on:click={() => {
 												window.location.href = `${WEBUI_BASE_URL}/oauth/microsoft/login`;
 											}}
@@ -513,7 +613,7 @@
 									{/if}
 									{#if $config?.oauth?.providers?.github}
 										<button
-											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5"
 											on:click={() => {
 												window.location.href = `${WEBUI_BASE_URL}/oauth/github/login`;
 											}}
@@ -534,7 +634,7 @@
 									{/if}
 									{#if $config?.oauth?.providers?.oidc}
 										<button
-											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5"
 											on:click={() => {
 												window.location.href = `${WEBUI_BASE_URL}/oauth/oidc/login`;
 											}}
@@ -564,7 +664,7 @@
 									{/if}
 									{#if $config?.oauth?.providers?.feishu}
 										<button
-											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
+											class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-normal text-sm py-2.5"
 											on:click={() => {
 												window.location.href = `${WEBUI_BASE_URL}/oauth/feishu/login`;
 											}}

@@ -80,9 +80,11 @@
 	--clm-hair-top: rgba(255, 255, 255, 0.65);
 
 	--clm-z1: 0 1px 2px rgba(26, 23, 20, 0.05);
-	--clm-z2: 0 1px 2px rgba(26, 23, 20, 0.05), 0 10px 28px -14px rgba(26, 23, 20, 0.18),
+	--clm-z2:
+		0 1px 2px rgba(26, 23, 20, 0.05), 0 10px 28px -14px rgba(26, 23, 20, 0.18),
 		inset 0 1px 0 var(--clm-hair-top);
-	--clm-z3: 0 2px 4px rgba(26, 23, 20, 0.06), 0 22px 56px -20px rgba(26, 23, 20, 0.26),
+	--clm-z3:
+		0 2px 4px rgba(26, 23, 20, 0.06), 0 22px 56px -20px rgba(26, 23, 20, 0.26),
 		inset 0 1px 0 var(--clm-hair-top);
 
 	--clm-code-bg: rgba(26, 23, 20, 0.06);
@@ -136,7 +138,20 @@ html.dark {
 /* ── Type ──────────────────────────────────────────────────────────────────
  * OWUI sets its font stack on body, so this is a straight substitution rather
  * than an override war. Headings take the display face; anything monospaced
- * (code, pre, the model id chips) takes JetBrains Mono. */
+ * (code, pre, the model id chips) takes JetBrains Mono.
+ *
+ * The h1/h2/h3 rule below only ever reached MARKDOWN, never the app. OWUI
+ * builds every heading in its own chrome as a `div` carrying size utilities:
+ * the sign-in title is `<div class="text-2xl font-normal">`, and a live page
+ * contains ZERO h1, h2 or h3 elements. So Fraunces downloaded on every visit
+ * and painted nothing, and the app read as unbranded while the stylesheet,
+ * the woff2 files and every server-side check all looked correct.
+ *
+ * The fix is an explicit `clm-display` hook applied in the components at the
+ * three places the product actually speaks in its own voice: the sign-in
+ * title, the new-chat greeting, and the model name above a fresh thread.
+ * Chasing `.text-2xl` instead would have been the same mistake one layer
+ * down, since that class is also on ordinary body copy. */
 body {
 	font-family: var(--clm-body);
 	-webkit-font-smoothing: antialiased;
@@ -144,7 +159,8 @@ body {
 }
 h1,
 h2,
-h3 {
+h3,
+.clm-display {
 	font-family: var(--clm-display);
 	font-weight: 600;
 	letter-spacing: -0.01em;
@@ -162,39 +178,35 @@ samp,
 	padding: 0.1em 0.35em;
 }
 
-/* ── Light-scheme literals ────────────────────────────────────────────────
- * The tailwind gray ladder already lands the Crowe neutrals, but OWUI paints a
- * good deal of the light scheme with literal white, which tailwind will not
- * remap. These four rules are what stop the app reading as stock white paper. */
-html:not(.dark) body {
+/* ── Surfaces ─────────────────────────────────────────────────────────────
+ * Deliberately almost empty. An earlier version of this file carried a stack
+ * of !important overrides for .bg-white, .bg-gray-50 and .text-black, on the
+ * theory that tailwind could not reach the literals. That was true of tailwind
+ * 3. Since 0.11 the palette is CSS-first and `--color-white` / `--color-black`
+ * are theme tokens, so those surfaces are set correctly at build time in
+ * src/tailwind.css and overriding them here would just fight the build.
+ *
+ * It also fixes a class of miss the override approach could never catch: 0.11's
+ * auth page uses `dark:bg-black`, which is the class token `dark:bg-black` and
+ * is therefore not matched by a `.bg-black` selector at all. */
+body {
 	background-color: var(--clm-cream);
 }
-html:not(.dark) .bg-white {
-	background-color: var(--clm-raised) !important;
-}
-html:not(.dark) .bg-gray-50 {
-	background-color: var(--clm-panel) !important;
-}
-html:not(.dark) .text-black {
-	color: var(--clm-ink) !important;
-}
 
-/* Primary actions. OWUI ships these as a black fill in light and a white fill in
- * dark, which is the one place the app asserts a colour of its own; both become
- * gold. Text on a gold fill is the near-black --clm-on-gold in either theme,
- * because gold is a light surface no matter what is behind it. */
-.bg-black,
-html:not(.dark) button[type='submit'].bg-gray-900 {
+/* Primary action. Targeted by role rather than by utility class, because the
+ * utility churns: 0.9 used a solid `bg-gray-900` fill here and 0.11 uses a
+ * translucent `bg-gray-700/5`. A previous revision of this file chased the 0.9
+ * class names and silently matched nothing after the redesign, which is how a
+ * theme can be served correctly and still look entirely unbranded. A submit
+ * button inside the auth form is the one control on that screen that should
+ * carry the accent, and it stays that regardless of how it is painted. */
+form button[type='submit'] {
 	background-color: var(--clm-gold) !important;
 	color: var(--clm-on-gold) !important;
+	font-weight: 600;
 }
-.bg-black:hover {
+form button[type='submit']:hover {
 	background-color: var(--clm-gold-soft) !important;
-}
-html.dark button.bg-white,
-html.dark button[type='submit'].bg-white {
-	background-color: var(--clm-gold) !important;
-	color: var(--clm-on-gold) !important;
 }
 
 /* Splash. app.html hardcodes #fff / #000 in a trailing inline <style>, which
@@ -241,14 +253,82 @@ html.dark #sidebar-webui-name {
  * gold dot, which is the brand at its least recognisable. The dark variant
  * already ships, so dark mode swaps to it.
  *
- * Deliberately narrow: this matches the default avatar by its exact path and
- * nothing else, so a user photo, a model icon or a gravatar is untouched. If
- * the component ever stops passing that path the rule simply stops matching,
- * which is a no-op rather than a regression. Both the /static path and the
- * bare placeholder in safeImageUrl are covered. */
+ * The two `/static/favicon.png` selectors below were written to be narrow, and
+ * were so narrow they matched nothing that mattered. An assistant avatar is
+ * NOT served from that path: both the message avatar and the new-chat
+ * placeholder point at `/api/v1/models/model/profile/image?id=...&lang=...`,
+ * which ends in a query string, so a `[src$=...]` match can never fire. The
+ * result was the exact failure the paragraph above describes as already
+ * handled: on a graphite page the arms vanished and the avatar reduced to a
+ * floating gold dot. Once the mark started turning, that dot was all that
+ * turned.
+ *
+ * Matching the endpoint fixes both surfaces. Tradeoff worth stating: a model
+ * carrying its OWN profile image goes through the same endpoint, so this swaps
+ * that too in dark mode. Every model here uses the default mark, and a wrong
+ * avatar is a smaller harm than an invisible one, but a resold instance with
+ * per-model art should drop this selector. */
+html.dark img[src*='/models/model/profile/image'],
 html.dark img[src$='/static/favicon.png'],
 html.dark img[src$='/favicon.png'] {
 	content: url('/static/favicon-dark.png');
+}
+
+/* ── The whirl ────────────────────────────────────────────────────────────
+ * The mark is a rotor: six mycelial arms around a gold hub. It is already the
+ * thing on screen while the model works, so it turns rather than sitting
+ * still, and the app has one idea of "thinking" instead of a borrowed dot.
+ *
+ * Only the waiting moment, for now. A streaming spin was built and pulled: it
+ * has to end on `message.done`, and on this deployment `done` never becomes
+ * true, so the mark span forever after the answer had finished. The same stuck
+ * flag is why the copy/regenerate row never appears. Once that is fixed, the
+ * spin can extend through streaming by putting `clm-thinking` back on the
+ * avatar (and, under @lg, on the model-name row, since the avatar is hidden
+ * there). This whirl is safe because Skeleton is gated on `!hasResponseContent`,
+ * which does flip.
+ *
+ * Speed is deliberate. A revolution takes 2.8s, which is slow enough to read
+ * as growth and not as a progress spinner promising imminent completion, and
+ * linear because any easing on a continuous rotation reads as a stutter. The
+ * hub is close to centre but not exactly on it, so the turn has a faint wobble
+ * that keeps it from looking machined. */
+@keyframes clm-whirl {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.clm-whirl {
+	background: url('/static/brand/mark-simple.svg') center / contain no-repeat;
+	animation: clm-whirl 2.8s linear infinite;
+}
+html.dark .clm-whirl {
+	background-image: url('/static/brand/mark-simple-dark.svg');
+}
+
+/* Kept for when `message.done` can be trusted again: this is the streaming
+ * half of the motion. Nothing sets clm-thinking today. */
+.assistant-message-profile-image.clm-thinking {
+	animation: clm-whirl 2.8s linear infinite;
+}
+
+/* Motion is the whole point here, so the reduced-motion fallback still has to
+ * say "working": the rotor breathes in place instead of turning. */
+@media (prefers-reduced-motion: reduce) {
+	.clm-whirl,
+	.assistant-message-profile-image.clm-thinking {
+		animation: clm-whirl-rest 1.8s ease-in-out infinite;
+	}
+	@keyframes clm-whirl-rest {
+		0%,
+		100% {
+			opacity: 0.45;
+		}
+		50% {
+			opacity: 1;
+		}
+	}
 }
 
 /* ── Floating surfaces ─────────────────────────────────────────────────────
