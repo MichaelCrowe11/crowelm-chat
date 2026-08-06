@@ -244,17 +244,28 @@
 				{:else}
 					<div class="my-auto flex flex-col justify-center items-center">
 						<div id="auth-login-card" class=" sm:max-w-md my-auto pb-10 w-full dark:text-gray-100">
-							{#if $config?.metadata?.auth_logo_position === 'center'}
-								<div class="flex justify-center mb-6">
-									<img
-										id="logo"
-										crossorigin="anonymous"
-										src="{WEBUI_BASE_URL}/static/favicon.png"
-										class="size-24 rounded-full"
-										alt="{$WEBUI_NAME} logo"
-									/>
-								</div>
-							{/if}
+							<!-- The wordmark is unconditional. Upstream gates the logo on
+							     metadata.auth_logo_position === 'center', which is unset here, so the
+							     front door was rendering with no mark at all. This is a single-brand
+							     deployment; the mark is not optional on the page where someone decides.
+							     Square by mandate: the radius ladder is 2px and the old favicon was
+							     rounded-full. Light ground takes the ink wordmark, dark takes the
+							     cream one, matching the swap app.html already does for the splash. -->
+							<div class="flex justify-center mb-7">
+								<img
+									id="logo"
+									crossorigin="anonymous"
+									src="{WEBUI_BASE_URL}/static/brand/wordmark.svg"
+									class="h-9 w-auto dark:hidden"
+									alt="Crowe Logic"
+								/>
+								<img
+									crossorigin="anonymous"
+									src="{WEBUI_BASE_URL}/static/brand/wordmark-dark.svg"
+									class="h-9 w-auto hidden dark:block"
+									alt="Crowe Logic"
+								/>
+							</div>
 							<form
 								class=" flex flex-col justify-center"
 								on:submit={(e) => {
@@ -262,27 +273,54 @@
 									submitHandler();
 								}}
 							>
-								<div class="mb-1">
-									<div class="clm-display text-2xl font-normal">
+								<!-- Positioning, not a form label. "Sign in to CroweLM Chat" told a
+								     visitor nothing about what this is, on the page where they decide
+								     whether to bother. The display line and the supporting line are
+								     deliberately literal rather than $i18n.t(): they are brand voice on a
+								     single-brand deployment, and routing them through the parser would
+								     add keys to all 62 locale files for copy nobody is translating.
+								     Functional labels below stay translated. -->
+								<div class="mb-1 text-left">
+									<div class="clm-display text-3xl leading-tight font-normal">
 										{#if $config?.onboarding ?? false}
-											{$i18n.t(`Get started with {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
-										{:else if mode === 'ldap'}
-											{$i18n.t(`Sign in to {{WEBUI_NAME}} with LDAP`, { WEBUI_NAME: $WEBUI_NAME })}
-										{:else if mode === 'signin'}
-											{$i18n.t(`Sign in to {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
+											Set up your workspace.
 										{:else}
-											{$i18n.t(`Sign up to {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
+											Cultivation operations, measured.
 										{/if}
 									</div>
 
-									{#if $config?.onboarding ?? false}
-										<div class="mt-1 text-xs font-normal text-gray-600 dark:text-gray-500">
-											ⓘ {$WEBUI_NAME}
-											{$i18n.t(
-												'does not make any external connections, and your data stays securely on your locally hosted server.'
-											)}
+									<p class="mt-2 text-sm leading-relaxed" style="color: var(--clm-muted);">
+										{#if $config?.onboarding ?? false}
+											You are the first account on this deployment, so this one is the
+											administrator.
+										{:else}
+											Pattern analysis across grows, substrate, and contamination.
+										{/if}
+									</p>
+
+									{#if !($config?.onboarding ?? false)}
+										<div
+											class="mt-5 text-[0.6875rem] uppercase"
+											style="color: var(--clm-gold-text); font-family: var(--clm-mono); letter-spacing: 0.22em;"
+										>
+											{#if mode === 'ldap'}
+												{$i18n.t('LDAP')}
+											{:else if mode === 'signin'}
+												{$i18n.t('Sign in')}
+											{:else}
+												{$i18n.t('Sign up')}
+											{/if}
 										</div>
 									{/if}
+
+									<!-- Upstream printed "does not make any external connections, and your
+									     data stays securely on your locally hosted server" here. That is not
+									     true of this deployment: the container is pointed at the Crowe gateway
+									     (OPENAI_API_BASE_URL host.docker.internal:8013) which routes onward to
+									     cloud providers. Leaving it in would have shown a false privacy
+									     guarantee to the first administrator. Removed rather than reworded,
+									     because the honest version of that sentence belongs in a privacy
+									     policy, not as reassurance copy on a form. -->
 								</div>
 
 								{#if $config?.features.enable_login_form || $config?.features.enable_ldap || form}
