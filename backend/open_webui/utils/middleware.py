@@ -2248,6 +2248,7 @@ async def connect_mcp_server(
 async def process_chat_payload(request, form_data, user, metadata, model):
     # CroweLM free-tier daily message cap (Pro/Max + admin unlimited)
     from open_webui.utils.crowelm_limits import enforce_free_tier_cap
+
     await enforce_free_tier_cap(request, user)
     # Ensure chat_id is always a string — external API clients may omit it.
     if not isinstance(metadata.get('chat_id'), str):
