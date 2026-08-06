@@ -323,6 +323,65 @@
 									     policy, not as reassurance copy on a form. -->
 								</div>
 
+								<!-- Sneak peek at what is behind the form. This is a RECORDED exchange, and
+								     it is labelled as one, because the live guest lane does not exist yet:
+								     Open WebUI has no guest mode, and the honest ways to add one (a device
+								     keyed endpoint against the gateway, with Turnstile) are server work with
+								     no test harness in this repo. Labelling a canned transcript "live" would
+								     be the same class of lie as the locally-hosted-server claim removed above.
+
+								     The seam: when the guest endpoint lands, replace the contents of
+								     .clm-preview-thread with the streamed exchange and change the label. The
+								     frame, the swirl, and the caption stay exactly as they are. -->
+								{#if !($config?.onboarding ?? false)}
+									<div
+										class="mt-7 text-left"
+										style="border: 1px solid var(--clm-line-strong); border-radius: 0.125rem; background: var(--clm-panel);"
+									>
+										<div
+											class="px-3 py-2 text-[0.625rem] uppercase"
+											style="color: var(--clm-muted); font-family: var(--clm-mono); letter-spacing: 0.22em; border-bottom: 1px solid var(--clm-line);"
+										>
+											{$i18n.t('Example')}
+										</div>
+
+										<div class="clm-preview-thread px-3 py-3 flex flex-col gap-3">
+											<div class="text-sm" style="color: var(--clm-ink);">
+												Oyster grain spawn is showing green at day eight.
+											</div>
+
+											<div class="flex gap-2.5">
+												<div
+													class="clm-whirl shrink-0"
+													style="width: 1.125rem; height: 1.125rem; margin-top: 0.15rem;"
+													aria-hidden="true"
+												></div>
+												<div class="text-sm leading-relaxed" style="color: var(--clm-muted);">
+													Green in grain at that stage is almost always Trichoderma. Two conditions
+													let it outrun oyster mycelium: excess moisture in the grain and warm
+													incubation. Check for free water at the bottom of the jar first, then your
+													incubation temperature.
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Literal for the same reason as the headline: brand voice, not a
+									     functional label. Translating it would add keys to 62 locale files. -->
+									<p
+										class="mt-3 text-xs leading-relaxed text-left"
+										style="color: var(--clm-muted);"
+									>
+										An account adds grow logs, photo analysis, and SOPs.
+										<a
+											href="https://mycology.crowelogic.com"
+											class="underline"
+											style="color: var(--clm-gold-text); text-decoration-thickness: 1px; text-underline-offset: 2px;"
+											rel="noreferrer">See the platform</a
+										>
+									</p>
+								{/if}
+
 								{#if $config?.features.enable_login_form || $config?.features.enable_ldap || form}
 									<div class="flex flex-col mt-4">
 										{#if mode === 'signup'}
