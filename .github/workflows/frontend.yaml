@@ -43,6 +43,11 @@ jobs:
 
       - name: Production build
         run: npm run build
+        env:
+          # Vite peaks near 3.9 GB rendering chunks for this app, which is right at
+          # Node 22's default old-space ceiling, so the build OOMs (exit 134) without
+          # a raised limit. ubuntu-latest has 16 GB, so 8 GB is comfortably safe.
+          NODE_OPTIONS: --max-old-space-size=8192
 
   # ── Vitest unit tests ────────────────────────────────────────────────────
   unit-tests:
