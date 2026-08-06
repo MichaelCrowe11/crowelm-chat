@@ -120,12 +120,16 @@
 						} else {
 							document.documentElement.classList.add('light');
 							document.documentElement.classList.remove('dark');
-							metaThemeColorTag.setAttribute('content', '#ffffff');
+							metaThemeColorTag.setAttribute('content', '#f6f6f8');
 						}
 					}
 				});
 				const isDarkMode = document.documentElement.classList.contains('dark');
 
+				// The splash is the one moment the brand gets the whole screen, so it
+				// carries the drawn logotype rather than the symbol. It is a 4.35:1
+				// lockup, so it is sized by width and capped against the viewport;
+				// sizing a wide mark by height overflows a phone.
 				const logo = document.createElement('img');
 				logo.id = 'logo';
 				logo.style =
