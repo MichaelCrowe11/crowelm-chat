@@ -59,9 +59,13 @@ async def enforce_free_tier_cap(request, user) -> None:
     if limited:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            # Deliberately unbranded and unembellished. Two reasons: naming a Crowe
+            # plan in this UI is co-branding, which the license prohibits below the
+            # enterprise tier; and "sovereign AI (no data harvesting)" was not
+            # defensible as written, because prompts route to third-party providers
+            # whose data handling is set by their terms rather than ours.
             detail=(
                 f"You've reached the free limit of {FREE_DAILY_LIMIT} messages today. "
-                f'Upgrade to CroweLM Pro for unlimited, ad-free, sovereign AI '
-                f'(no data harvesting): {UPGRADE_URL}'
+                f'Upgrade for unlimited messages: {UPGRADE_URL}'
             ),
         )

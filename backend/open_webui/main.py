@@ -462,7 +462,7 @@ async def lifespan(app: FastAPI):
 apply_orjson_http_json()
 
 app = FastAPI(
-    title='CroweLM Chat',
+    title='Open WebUI',
     docs_url='/docs' if ENV == 'dev' else None,
     openapi_url='/openapi.json' if ENV == 'dev' else None,
     redoc_url=None,
