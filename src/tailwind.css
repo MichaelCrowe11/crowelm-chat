@@ -3,88 +3,18 @@
 @config '../tailwind.config.js';
 
 @theme {
-	/* Crowe Logic palette, anchored to the desktop app's tokens
-	 * (crowe-logic-desktop/renderer/styles.css) so the chat and the desktop are
-	 * the same brand rather than two that nearly match.
-	 *
-	 * This lives here rather than in tailwind.config.js because 0.11 moved to
-	 * Tailwind 4's CSS-first theming. The config file no longer carries colours
-	 * at all, so anything written there is silently ignored.
-	 *
-	 * Neutral, not warm. The desktop reached that the hard way: with warm greys
-	 * under a warm accent there is nothing left for the gold to be warm
-	 * against and the whole screen browns. Greys are grey, a hair cool; the
-	 * gold is the only warm thing on screen. 50-100 are the paper steps,
-	 * 700-950 the graphite ones. */
-	/* The literals. Tailwind 3 could not reach `white` and `black`, which is why
-	 * the old custom.css carried a pile of !important overrides for .bg-white
-	 * and .bg-black and still missed anything using dark:bg-black. Tailwind 4
-	 * makes them theme tokens, so the page surfaces land correctly at build
-	 * time and the override layer can shrink to almost nothing. 0.11's auth
-	 * page is literally `bg-white dark:bg-black`, so these two lines are what
-	 * make it paper and graphite instead of stock white and pure black. */
-	--color-white: #f6f6f8;
-	--color-black: #0a0a0b;
-
-	--color-gray-50: #f6f6f8;
-	--color-gray-100: #eeeef1;
-	--color-gray-200: #e0e0e5;
-	--color-gray-300: #c6c6ce;
-	--color-gray-400: #9a9aa2;
-	--color-gray-500: #63636c;
-	--color-gray-600: #3d3d44;
-	--color-gray-700: #1c1c1f;
-	--color-gray-800: #141416;
-	--color-gray-850: #0f0f11;
-	--color-gray-900: #0a0a0b;
-	--color-gray-950: #060607;
-
-	/* The gold ramp. 500 is the paper gold, the step that clears contrast on a
-	 * light surface; 400 is the graphite gold, which has to be lighter to hold
-	 * against a near-black page; 700 is the text-safe step on paper. */
-	--color-gold-50: #faf4e8;
-	--color-gold-100: #f2e6cd;
-	--color-gold-200: #e7d2a2;
-	--color-gold-300: #dcbd79;
-	--color-gold-400: #d2ad62;
-	--color-gold-500: #b8893a;
-	--color-gold-600: #a2782f;
-	--color-gold-700: #8c682c;
-	--color-gold-800: #6a4f22;
-	--color-gold-900: #453417;
-	--color-gold-950: #261c0c;
-
-	/* Every accent family the redesigned UI reaches for renders gold, so no
-	 * component has to be touched to be on-brand. blue carries 211 usages in
-	 * 0.11 and is the one that matters; sky/indigo/emerald are the long tail.
-	 * red and green are deliberately left alone: they mean error and success,
-	 * and a brand that paints its own error states gold cannot warn anyone. */
-	--color-blue-50: #faf4e8;
-	--color-blue-100: #f2e6cd;
-	--color-blue-200: #e7d2a2;
-	--color-blue-300: #dcbd79;
-	--color-blue-400: #d2ad62;
-	--color-blue-500: #b8893a;
-	--color-blue-600: #a2782f;
-	--color-blue-700: #8c682c;
-	--color-blue-800: #6a4f22;
-	--color-blue-900: #453417;
-	--color-blue-950: #261c0c;
-
-	--color-sky-400: #d2ad62;
-	--color-sky-500: #b8893a;
-	--color-sky-600: #a2782f;
-	--color-sky-700: #8c682c;
-
-	--color-indigo-400: #d2ad62;
-	--color-indigo-500: #b8893a;
-	--color-indigo-600: #a2782f;
-	--color-indigo-700: #8c682c;
-
-	--color-emerald-400: #d2ad62;
-	--color-emerald-500: #b8893a;
-	--color-emerald-600: #a2782f;
-	--color-emerald-700: #8c682c;
+	--color-gray-50: oklch(0.98 0 0);
+	--color-gray-100: oklch(0.94 0 0);
+	--color-gray-200: oklch(0.92 0 0);
+	--color-gray-300: oklch(0.85 0 0);
+	--color-gray-400: oklch(0.77 0 0);
+	--color-gray-500: oklch(0.69 0 0);
+	--color-gray-600: oklch(0.51 0 0);
+	--color-gray-700: oklch(0.42 0 0);
+	--color-gray-800: oklch(0.32 0 0);
+	--color-gray-850: oklch(0.27 0 0);
+	--color-gray-900: oklch(0.2 0 0);
+	--color-gray-950: oklch(0.16 0 0);
 }
 
 /*
