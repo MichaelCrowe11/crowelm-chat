@@ -1,237 +1,121 @@
-# Open WebUI 👋
+# crowelm-chat
 
-![GitHub stars](https://img.shields.io/github/stars/open-webui/open-webui?style=social)
-![GitHub forks](https://img.shields.io/github/forks/open-webui/open-webui?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/open-webui/open-webui?style=social)
-![GitHub repo size](https://img.shields.io/github/repo-size/open-webui/open-webui)
-![GitHub language count](https://img.shields.io/github/languages/count/open-webui/open-webui)
-![GitHub top language](https://img.shields.io/github/languages/top/open-webui/open-webui)
-![GitHub last commit](https://img.shields.io/github/last-commit/open-webui/open-webui?color=red)
-[![Discord](https://img.shields.io/badge/Discord-Open_WebUI-blue?logo=discord&logoColor=white)](https://discord.gg/5rJgQTnV4s)
-[![](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/tjbck)
+A fork of Open WebUI that serves a browser chat interface for language models, themed and rate-capped for the CroweLM chat service.
 
-![Open WebUI Banner](./banner.png)
+The base is [Open WebUI](https://github.com/open-webui/open-webui) by Timothy Jaeryang Baek and Open WebUI Inc. Everything that makes this a chat application is theirs. The Crowe changes on this branch are a theme, a daily message cap for free accounts, a passthrough for extra streaming frames, renamed strings, and one Keycloak setup script.
 
-**Open WebUI is an [extensible](https://docs.openwebui.com/features/extensibility/plugin), feature-rich, and user-friendly self-hosted AI platform designed to operate entirely offline.** It supports various LLM runners like **Ollama** and **OpenAI-compatible APIs**, with **built-in inference engine** for RAG, making it a **powerful AI deployment solution**.
+## Status
 
-Passionate about open-source AI? [Join our team →](https://careers.openwebui.com/)
+Early stage. The Open WebUI base runs. The Crowe layer does not yet do everything it is meant to: the web client does not render the extra `crowe` streaming frames the backend forwards; `open-webui --help` crashes on the pinned typer 0.15.1 with click 8.5.0; the Frontend Build workflow on `main` fails at its formatting step (last push, 2026-08-06); `ruff format --check` flags the three backend files this fork touches; `main` is at 0.9.6 while pull request #2 carries 0.11.0 and states that production is built from that branch, not from `main`; pull request #6, which restores upstream branding for license compliance, is open and unmerged.
 
-![Open WebUI Demo](./demo.png)
+## Install and first run
 
-> [!TIP]  
-> **Looking for an [Enterprise Plan](https://docs.openwebui.com/enterprise)?** – **[Speak with Our Sales Team Today!](https://docs.openwebui.com/enterprise)**
->
-> Get **enhanced capabilities**, including **custom theming and branding**, **Service Level Agreement (SLA) support**, **Long-Term Support (LTS) versions**, and **more!**
+Requirements from the repository: Python 3.11 or 3.12 (`pyproject.toml`), Node 18.13 to 22 (`package.json` engines), `uv`. We ran the commands below on 2026-09-10 on macOS with uv 0.11.23, Python 3.12 via uv, and Node 26.5.0. The build hook in `hatch_build.py` runs `npm install --force`, which bypassed the Node engine check.
 
-For more information, be sure to check out our [Open WebUI Documentation](https://docs.openwebui.com/).
-
-## Key Features of Open WebUI ⭐
-
-- 🚀 **Effortless Setup**: Install seamlessly using Docker or Kubernetes (kubectl, kustomize or helm) for a hassle-free experience with support for both `:ollama` and `:cuda` tagged images.
-
-- 🤝 **Ollama/OpenAI API Integration**: Effortlessly integrate OpenAI-compatible APIs for versatile conversations alongside Ollama models. Customize the OpenAI API URL to link with **LMStudio, GroqCloud, Mistral, OpenRouter, and more**.
-
-- 🛡️ **Granular Permissions and User Groups**: By allowing administrators to create detailed user roles and permissions, we ensure a secure user environment. This granularity not only enhances security but also allows for customized user experiences, fostering a sense of ownership and responsibility amongst users.
-
-- 📱 **Responsive Design**: Enjoy a seamless experience across Desktop PC, Laptop, and Mobile devices.
-
-- 📱 **Progressive Web App (PWA) for Mobile**: Enjoy a native app-like experience on your mobile device with our PWA, providing offline access on localhost and a seamless user interface.
-
-- ✒️🔢 **Full Markdown and LaTeX Support**: Elevate your LLM experience with comprehensive Markdown and LaTeX capabilities for enriched interaction.
-
-- 🎤📹 **Hands-Free Voice/Video Call**: Experience seamless communication with integrated hands-free voice and video call features using multiple Speech-to-Text providers (Local Whisper, OpenAI, Deepgram, Azure) and Text-to-Speech engines (Azure, ElevenLabs, OpenAI, Transformers, WebAPI), allowing for dynamic and interactive chat environments.
-
-- 🛠️ **Model Builder**: Easily create Ollama models via the Web UI. Create and add custom characters/agents, customize chat elements, and import models effortlessly through [Open WebUI Community](https://openwebui.com/) integration.
-
-- 🐍 **Native Python Function Calling Tool**: Enhance your LLMs with built-in code editor support in the tools workspace. Bring Your Own Function (BYOF) by simply adding your pure Python functions, enabling seamless integration with LLMs.
-
-- 💾 **Persistent Artifact Storage**: Built-in key-value storage API for artifacts, enabling features like journals, trackers, leaderboards, and collaborative tools with both personal and shared data scopes across sessions.
-
-- 📚 **Local RAG Integration**: Dive into the future of chat interactions with groundbreaking Retrieval Augmented Generation (RAG) support using your choice of 9 vector databases and multiple content extraction engines (Tika, Docling, Document Intelligence, Mistral OCR, PaddleOCR-vl, External loaders). Load documents directly into chat or add files to your document library, effortlessly accessing them using the `#` command before a query.
-
-- 🔍 **Web Search for RAG**: Perform web searches using 15+ providers including `SearXNG`, `Google PSE`, `Brave Search`, `Kagi`, `Mojeek`, `Tavily`, `Perplexity`, `serpstack`, `serper`, `Serply`, `DuckDuckGo`, `SearchApi`, `SerpApi`, `Bing`, `Jina`, `Exa`, `Sougou`, `Azure AI Search`, and `Ollama Cloud`, injecting results directly into your chat experience.
-
-- 🌐 **Web Browsing Capability**: Seamlessly integrate websites into your chat experience using the `#` command followed by a URL. This feature allows you to incorporate web content directly into your conversations, enhancing the richness and depth of your interactions.
-
-- 🎨 **Image Generation & Editing Integration**: Create and edit images using multiple engines including OpenAI's DALL-E, Gemini, ComfyUI (local), and AUTOMATIC1111 (local), with support for both generation and prompt-based editing workflows.
-
-- ⚙️ **Many Models Conversations**: Effortlessly engage with various models simultaneously, harnessing their unique strengths for optimal responses. Enhance your experience by leveraging a diverse set of models in parallel.
-
-- 🔐 **Role-Based Access Control (RBAC)**: Ensure secure access with restricted permissions; only authorized individuals can access your Ollama, and exclusive model creation/pulling rights are reserved for administrators.
-
-- 🗄️ **Flexible Database & Storage Options**: Choose from SQLite (with optional encryption), PostgreSQL, or configure cloud storage backends (S3, Google Cloud Storage, Azure Blob Storage) for scalable deployments.
-
-- 🔍 **Advanced Vector Database Support**: Select from 9 vector database options including ChromaDB, PGVector, Qdrant, Milvus, Elasticsearch, OpenSearch, Pinecone, S3Vector, and Oracle 23ai for optimal RAG performance.
-
-- 🔐 **Enterprise Authentication**: Full support for LDAP/Active Directory integration, SCIM 2.0 automated provisioning, and SSO via trusted headers alongside OAuth providers. Enterprise-grade user and group provisioning through SCIM 2.0 protocol, enabling seamless integration with identity providers like Okta, Azure AD, and Google Workspace for automated user lifecycle management.
-
-- ☁️ **Cloud-Native Integration**: Native support for Google Drive and OneDrive/SharePoint file picking, enabling seamless document import from enterprise cloud storage.
-
-- 📊 **Production Observability**: Built-in OpenTelemetry support for traces, metrics, and logs, enabling comprehensive monitoring with your existing observability stack.
-
-- ⚖️ **Horizontal Scalability**: Redis-backed session management and WebSocket support for multi-worker and multi-node deployments behind load balancers.
-
-- 🌐🌍 **Multilingual Support**: Experience Open WebUI in your preferred language with our internationalization (i18n) support. Join us in expanding our supported languages! We're actively seeking contributors!
-
-- 🧩 **Pipelines, Open WebUI Plugin Support**: Seamlessly integrate custom logic and Python libraries into Open WebUI using [Pipelines Plugin Framework](https://github.com/open-webui/pipelines). Launch your Pipelines instance, set the OpenAI URL to the Pipelines URL, and explore endless possibilities. [Examples](https://github.com/open-webui/pipelines/tree/main/examples) include **Function Calling**, User **Rate Limiting** to control access, **Usage Monitoring** with tools like Langfuse, **Live Translation with LibreTranslate** for multilingual support, **Toxic Message Filtering** and much more.
-
-- 🌟 **Continuous Updates**: We are committed to improving Open WebUI with regular updates, fixes, and new features.
-
-Want to learn more about Open WebUI's features? Check out our [Open WebUI documentation](https://docs.openwebui.com/features) for a comprehensive overview!
-
----
-
-We are incredibly grateful for the generous support of our sponsors. Their contributions help us to maintain and improve our project, ensuring we can continue to deliver quality work to our community. Thank you!
-
-## How to Install 🚀
-
-### Installation via Python pip 🐍
-
-Open WebUI can be installed using pip, the Python package installer. Before proceeding, ensure you're using **Python 3.11** to avoid compatibility issues.
-
-1. **Install Open WebUI**:
-   Open your terminal and run the following command to install Open WebUI:
-
-   ```bash
-   pip install open-webui
-   ```
-
-2. **Running Open WebUI**:
-   After installation, you can start Open WebUI by executing:
-
-   ```bash
-   open-webui serve
-   ```
-
-This will start the Open WebUI server, which you can access at [http://localhost:8080](http://localhost:8080)
-
-### Quick Start with Docker 🐳
-
-> [!NOTE]  
-> Please note that for certain Docker environments, additional configurations might be needed. If you encounter any connection issues, our detailed guide on [Open WebUI Documentation](https://docs.openwebui.com/) is ready to assist you.
-
-> [!WARNING]
-> When using Docker to install Open WebUI, make sure to include the `-v open-webui:/app/backend/data` in your Docker command. This step is crucial as it ensures your database is properly mounted and prevents any loss of data.
-
-> [!TIP]  
-> If you wish to utilize Open WebUI with Ollama included or CUDA acceleration, we recommend utilizing our official images tagged with either `:cuda` or `:ollama`. To enable CUDA, you must install the [Nvidia CUDA container toolkit](https://docs.nvidia.com/dgx/nvidia-container-runtime-upgrade/) on your Linux/WSL system.
-
-### Installation with Default Configuration
-
-- **If Ollama is on your computer**, use this command:
-
-  ```bash
-  docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
-  ```
-
-- **If Ollama is on a Different Server**, use this command:
-
-  To connect to Ollama on another server, change the `OLLAMA_BASE_URL` to the server's URL:
-
-  ```bash
-  docker run -d -p 3000:8080 -e OLLAMA_BASE_URL=https://example.com -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
-  ```
-
-- **To run Open WebUI with Nvidia GPU support**, use this command:
-
-  ```bash
-  docker run -d -p 3000:8080 --gpus all --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:cuda
-  ```
-
-### Installation for OpenAI API Usage Only
-
-- **If you're only using OpenAI API**, use this command:
-
-  ```bash
-  docker run -d -p 3000:8080 -e OPENAI_API_KEY=your_secret_key -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
-  ```
-
-### Installing Open WebUI with Bundled Ollama Support
-
-This installation method uses a single container image that bundles Open WebUI with Ollama, allowing for a streamlined setup via a single command. Choose the appropriate command based on your hardware setup:
-
-- **With GPU Support**:
-  Utilize GPU resources by running the following command:
-
-  ```bash
-  docker run -d -p 3000:8080 --gpus=all -v ollama:/root/.ollama -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:ollama
-  ```
-
-- **For CPU Only**:
-  If you're not using a GPU, use this command instead:
-
-  ```bash
-  docker run -d -p 3000:8080 -v ollama:/root/.ollama -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:ollama
-  ```
-
-Both commands facilitate a built-in, hassle-free installation of both Open WebUI and Ollama, ensuring that you can get everything up and running swiftly.
-
-After installation, you can access Open WebUI at [http://localhost:3000](http://localhost:3000). Enjoy! 😄
-
-### Other Installation Methods
-
-We offer various installation alternatives, including non-Docker native installation methods, Docker Compose, Kustomize, and Helm. Visit our [Open WebUI Documentation](https://docs.openwebui.com/getting-started/) or join our [Discord community](https://discord.gg/5rJgQTnV4s) for comprehensive guidance.
-
-### Troubleshooting
-
-Encountering connection issues? Our [Open WebUI Documentation](https://docs.openwebui.com/troubleshooting/) has got you covered. For further assistance and to join our vibrant community, visit the [Open WebUI Discord](https://discord.gg/5rJgQTnV4s).
-
-#### Open WebUI: Server Connection Error
-
-If you're experiencing connection issues, it’s often due to the WebUI docker container not being able to reach the Ollama server at 127.0.0.1:11434 (host.docker.internal:11434) inside the container . Use the `--network=host` flag in your docker command to resolve this. Note that the port changes from 3000 to 8080, resulting in the link: `http://localhost:8080`.
-
-**Example Docker Command**:
-
-```bash
-docker run -d --network=host -v open-webui:/app/backend/data -e OLLAMA_BASE_URL=http://127.0.0.1:11434 --name open-webui --restart always ghcr.io/open-webui/open-webui:main
+```sh
+git clone https://github.com/MichaelCrowe11/crowelm-chat
+cd crowelm-chat
+uv sync --python 3.12
 ```
 
-### Keeping Your Docker Installation Up-to-Date
+Last lines of the output (the first pass also printed the 343 resolved packages):
 
-Check our Updating Guide available in our [Open WebUI Documentation](https://docs.openwebui.com/getting-started/updating).
-
-### Using the Dev Branch 🌙
-
-> [!WARNING]
-> The `:dev` branch contains the latest unstable features and changes. Use it at your own risk as it may have bugs or incomplete features.
-
-If you want to try out the latest bleeding-edge features and are okay with occasional instability, you can use the `:dev` tag like this:
-
-```bash
-docker run -d -p 3000:8080 -v open-webui:/app/backend/data --name open-webui --add-host=host.docker.internal:host-gateway --restart always ghcr.io/open-webui/open-webui:dev
+```
+Resolved 343 packages in 8ms
+   Building open-webui @ file:///private/tmp/readme-makeover/crowelm-chat
+      Built open-webui @ file:///private/tmp/readme-makeover/crowelm-chat
+Prepared 1 package in 2m 24s
+Installed 1 package in 64ms
+ + open-webui==0.9.6 (from file:///private/tmp/readme-makeover/crowelm-chat)
 ```
 
-### Offline Mode
+That step also built the web client into `build/`.
 
-If you are running Open WebUI in an offline environment, you can set the `HF_HUB_OFFLINE` environment variable to `1` to prevent attempts to download models from the internet.
-
-```bash
-export HF_HUB_OFFLINE=1
+```sh
+uv run open-webui main --version
 ```
 
-## What's Next? 🌟
+```
+Open WebUI version: 0.9.6
+```
 
-Discover upcoming features on our roadmap in the [Open WebUI Documentation](https://docs.openwebui.com/roadmap/).
+```sh
+uv run open-webui --help
+```
 
-## License 📜
+This crashes. Last line of the output:
 
-This project contains code under multiple licenses. The current codebase includes components licensed under the Open WebUI License with an additional requirement to preserve the "Open WebUI" branding, as well as prior contributions under their respective original licenses. For a detailed record of license changes and the applicable terms for each section of the code, please refer to [LICENSE_HISTORY](./LICENSE_HISTORY). For complete and updated licensing details, please see the [LICENSE](./LICENSE) and [LICENSE_HISTORY](./LICENSE_HISTORY) files.
+```
+TypeError: Parameter.make_metavar() missing 1 required positional argument: 'ctx'
+```
 
-## Support 💬
+To serve the built client from a source checkout, copy the build where the package expects it, then start the server:
 
-If you have any questions, suggestions, or need assistance, please open an issue or join our
-[Open WebUI Discord community](https://discord.gg/5rJgQTnV4s) to connect with us! 🤝
+```sh
+cp -R build backend/open_webui/frontend
+cd backend
+WEBUI_SECRET_KEY=readme-local-test ../.venv/bin/open-webui serve --host 127.0.0.1 --port 8089
+```
 
-## Star History
+The log runs the database migrations, downloads the `sentence-transformers/all-MiniLM-L6-v2` embedding model on first start, then prints:
 
-<a href="https://star-history.com/#open-webui/open-webui&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date" />
-  </picture>
-</a>
+```
+INFO:     Started server process [44578]
+INFO:     Waiting for application startup.
+```
 
----
+In a second shell:
 
-Created by [Timothy Jaeryang Baek](https://github.com/tjbck) - Let's make Open WebUI even more amazing together! 💪
+```sh
+curl -s http://127.0.0.1:8089/health
+curl -s http://127.0.0.1:8089/api/version
+curl -s http://127.0.0.1:8089/ | grep -o '<title>[^<]*</title>'
+```
+
+```
+{"status":true}
+{"version":"0.9.6","deployment_id":""}
+<title>CroweLM Chat</title>
+```
+
+`/api/config` reported `"name": "Open WebUI"` because `WEBUI_NAME` was not set; the served name comes from that variable at deploy time.
+
+Two things we saw in this run:
+
+- `open-webui serve` empties `backend/open_webui/static/` and refills it from the frontend build (`backend/open_webui/config.py`, lines 155 to 199). Without the copy step above, the tracked files there are deleted. `git checkout -- backend/open_webui/static` restores them.
+- `uv run` rewrote `uv.lock` (lock revision 2 to 3). `git checkout -- uv.lock` restores it.
+
+Not run here: the Docker build (`Dockerfile`, `docker-compose.yaml`), `npm run check`, `npm run format`, the vitest unit tests, and any chat against a model. No Ollama or OpenAI-compatible endpoint was configured.
+
+## What runs today
+
+- Open WebUI 0.9.6, backend and web client (`package.json`, `/api/version`).
+- A daily message cap for free accounts: `backend/open_webui/utils/crowelm_limits.py`, called once from `process_chat_payload` in `backend/open_webui/utils/middleware.py`. The default is 15 messages per rolling day (`CROWELM_FREE_DAILY_LIMIT`). Admins and members of the groups named by `CROWELM_PRO_GROUP_ID` and `CROWELM_MAX_GROUP_ID` are not capped. Over the cap the server answers HTTP 429 with the `CROWELM_UPGRADE_URL` link. On any internal error the check lets the request through.
+- A passthrough for a `crowe` field on chat completion chunks: `openai_chat_chunk_message_template` in `backend/open_webui/utils/misc.py` accepts it, and the streaming handler in `utils/middleware.py` forwards it to the browser as a `chat:completion` event. Nothing in `src/` reads it.
+- The theme: a gold ramp in `tailwind.config.js` aliased onto the `sky`, `blue`, `indigo`, `emerald`, and `primary` colour families and a neutral grey ladder; `backend/open_webui/static/custom.css`; self-hosted Fraunces, Inter, and JetBrains Mono under `backend/open_webui/static/fonts/` with their OFL notices; marks and wordmarks under `backend/open_webui/static/brand/`.
+- The name "CroweLM Chat" in `src/app.html` (title), `backend/open_webui/main.py` (FastAPI title), `backend/open_webui/constants.py` and `backend/open_webui/routers/openai.py` (error strings), `src/routes/+layout.svelte` (notification titles), `static/opensearch.xml`, and the en-US strings. `backend/open_webui/env.py` no longer appends " (Open WebUI)" to a custom `WEBUI_NAME`.
+- `scripts/create-crowelm-chat-client.sh`: creates or updates a confidential OpenID Connect client called `crowelm-chat` in the Crowe ID Keycloak realm at `id.crowelogic.com`, with redirect URIs on `crowelm.com` and a mapper that emits the `tier` claim. It needs `gcloud` access to the `crowe-id` project and writes the client secret to a local file with mode 0600.
+- `Dockerfile` sets `NODE_OPTIONS=--max-old-space-size=4096` for the web client build.
+- Workflows under `.github/workflows/`: Python CI (ruff format check on 3.11 and 3.12), Frontend Build (`npm install --force`, format, i18n parse, build, vitest), Docker image build to `ghcr.io` under this repository name, Release, and upstream's Release to PyPI, which targets the `open-webui` package on pypi.org and would not succeed from this fork. All have 90-minute or shorter timeouts.
+
+## Roadmap (not built)
+
+`docs/crowelm/specs/` holds a design draft dated 2026-06-02. It describes a streaming renderer in the web client (spinner, reasoning panel, stage chips, live code block, telemetry footer), an app and connector catalogue, and a publish step. None of that is in `src/`. It also names a gateway and a virtual machine that are not in this repository.
+
+Open pull requests: #2 upgrades the fork to Open WebUI 0.11.0; #6 restores the upstream Open WebUI branding.
+
+## Limits
+
+This is a chat front end. It holds no model weights and no training code. It talks to whatever Ollama or OpenAI-compatible endpoint is set in the environment (`OLLAMA_BASE_URL`, `OPENAI_API_BASE_URL` in `.env.example`); nothing in this repository answers a prompt on its own.
+
+The free-account cap depends on group IDs and an upgrade URL supplied at deploy time. The defaults in `crowelm_limits.py` are one deployment's values. No price is stated anywhere in the code.
+
+Clause 4 of `LICENSE` restricts altering, removing, or replacing Open WebUI branding, with exceptions the file spells out. This branch changes the visible name and marks. Pull request #6 exists to restore the upstream branding. Whether this branch may be deployed as it stands is not settled inside this repository. Read `LICENSE` before deploying.
+
+The Crowe additions have no tests. The security posture is upstream's; we have not reviewed it. `main` is not the branch pull request #6 says is deployed.
+
+## License and contact
+
+`LICENSE` is the Open WebUI License. `LICENSE_NOTICE` and `LICENSE_HISTORY` record which commits fall under MIT, BSD 3-Clause, and the Open WebUI License. `pyproject.toml` points at the `LICENSE` file. The Crowe changes are published under the same terms as the rest of this repository.
+
+Contact: michael@crowelogic.com
